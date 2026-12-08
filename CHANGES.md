@@ -1,3 +1,7 @@
+## 0.16.14
+
+- Encode lead-source cookies only once so names containing spaces, such as Social Media and Google Ads, reach form fields and Yardi intact. Keep the same-request PHP cookie value decoded for Gravity Forms consumers.
+
 ## 0.16.13
 
 - Pause only RentEGI when its required Rent Fetch Core features are unavailable, preserving saved settings and inventory while other integrations continue syncing.

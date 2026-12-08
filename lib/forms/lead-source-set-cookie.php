@@ -55,9 +55,9 @@ function rfs_set_lead_source_cookie() {
 		'samesite' => 'Lax',
 	);
 
-	// Use setcookie with options when available
+	// The value is already encoded; setcookie() would encode percent signs again.
 	if ( PHP_VERSION_ID >= 70300 ) {
-		setcookie( $cookie_name, $encoded_value, $cookie_options );
+		setrawcookie( $cookie_name, $encoded_value, $cookie_options );
 	} else {
 		// Fallback for older PHP: build header manually for best parity
 		$cookie_header = rawurlencode( $cookie_name ) . '=' . $encoded_value . '; Expires=' . gmdate( 'D, d-M-Y H:i:s T', $expires ) . '; Path=/';
@@ -68,8 +68,8 @@ function rfs_set_lead_source_cookie() {
 		header( 'Set-Cookie: ' . $cookie_header, false );
 	}
 
-	// Make the value available to the rest of this request
-	$_COOKIE[ $cookie_name ] = $encoded_value;
+	// Match PHP's decoded cookie value on subsequent requests.
+	$_COOKIE[ $cookie_name ] = $value;
 }
 
 add_action( 'init', 'rfs_set_lead_source_cookie', 1 );
