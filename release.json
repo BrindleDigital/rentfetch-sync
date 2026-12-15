@@ -3,13 +3,13 @@
 	"slug": "rentfetch-sync",
 	"author": "<a href='https://brindledigital.com'>Brindle Digital</a>",
 	"author_profile": "https://brindledigital.com",
-	"version": "0.16.15",
+	"version": "0.16.16",
 	"requires": "6.5",
 	"tested": "6.6",
 	"requires_php": "7.4",
 	"sections": {
 		"description": "This is my plugin description.",
-		"changelog": "<h4>0.16.15</h4><ul><li>Connect embedded SightMap interactions to the website's existing Google Analytics or Tag Manager setup, including popup and lazy-loaded maps.</li><li>Preserve Engrain's event structure with a sightmap_ prefix and underscores in place of periods, keeping unit-detail and calculator Apply clicks separate.</li><li>Add a SightMap analytics control under General &rarr; Analytics, respect tracking opt-outs, and load Engrain's SDK only when a map is detected.</li></ul>",
+		"changelog": "<h4>0.16.16</h4><ul><li>Import property amenities and individual unit features from Rent Manager with Rent Fetch API 0.4.17 or later.</li><li>Replace property amenities only after verifying a complete, nonempty list. Preserve existing assignments on blank or failed responses.</li><li>Show unit features on floor plan pages. Update Rent Fetch to 0.39.17 for correct handling of labels containing ampersands.</li></ul>",
 		"frequently asked questions": "<h4>Question<h4><p>Answer</p>"
 	}
 }

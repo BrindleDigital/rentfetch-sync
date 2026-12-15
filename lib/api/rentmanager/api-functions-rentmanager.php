@@ -217,9 +217,10 @@ function rfs_rentmanager_get_property_data( $args ) {
 	$rentmanager_company_code = $args['credentials']['rentmanager']['companycode'];
 
 	$response = rfs_rentfetch_api_post( 'rentmanager/properties', array(
-		'company_code'  => $rentmanager_company_code,
-		'property_id'   => $args['property_id'],
-	), 30 );
+		'company_code'      => $rentmanager_company_code,
+		'property_id'       => $args['property_id'],
+		'include_amenities' => true,
+	), 60 );
 
 	if ( is_wp_error( $response ) ) {
 		error_log( 'WP Remote error in rfs_rentmanager_get_property_data: ' . $response->get_error_message() );
@@ -395,7 +396,11 @@ function rfs_rentmanager_update_property_meta( $args, $property_data ) {
 		$success = update_post_meta( $args['wordpress_property_post_id'], $key, $value );
 	}
 
-	rfs_mark_sync_succeeded( $args['wordpress_property_post_id'], 'properties_api' );
+	if ( rfs_rentmanager_sync_property_amenities( $args['wordpress_property_post_id'], $property_data ) ) {
+		rfs_mark_sync_succeeded( $args['wordpress_property_post_id'], 'properties_api' );
+	} else {
+		rfs_mark_sync_partial( $args['wordpress_property_post_id'], 'properties_api' );
+	}
 }
 
 /**
@@ -807,6 +812,7 @@ function rfs_rentmanager_get_units_data( $args ) {
 		'property_id'        => $args['property_id'],
 		'lease_availability' => true,
 		'compact_units'      => true,
+		'include_amenities'  => true,
 	), 120 );
 
 	if ( is_wp_error( $response ) ) {
@@ -876,6 +882,17 @@ function rfs_rentmanager_get_units_data( $args ) {
 	}
 
 	$units = isset( $units_data['UnitID'] ) ? array( $units_data ) : array_values( $units_data ?: array() );
+	// A malformed proxy object must never be treated as a deliberate empty list.
+	if ( preg_match( '/"RentFetchAmenities"\s*:\s*\{/', $response_body ) ) {
+		$models = json_decode( $response_body );
+		$models = isset( $models->UnitID ) ? array( $models ) : array_values( (array) $models );
+		foreach ( $units as $index => $unit ) {
+			if ( isset( $unit['RentFetchAmenities'] ) && ! is_array( $models[ $index ]->RentFetchAmenities ?? null ) ) {
+				unset( $units[ $index ]['RentFetchAmenities'] );
+			}
+		}
+		unset( $models );
+	}
 	$unit_ids    = array();
 	$delete_safe = true;
 	foreach ( $units as $index => $unit ) {
@@ -1383,7 +1400,6 @@ function rfs_rentmanager_update_unit_meta( $args, $unit ) {
 	$meta = array(
 		'floor'                     => (int) ($unit['FloorID'] ?? 0),
 		'maxoccupancy'              => (int) ($unit['MaxOccupancy'] ?? 0),
-		'amenities'                 => null,
 		'unit_id'                   => $args['property_id'] . '-' . ($unit['UnitTypeID'] ?? '') . '-' . ($unit['UnitID'] ?? ''),
 		'floorplan_id'              => $args['property_id'] . '-' . ($unit['UnitTypeID'] ?? ''),
 		'property_id'               => $args['property_id'],
@@ -1401,6 +1417,11 @@ function rfs_rentmanager_update_unit_meta( $args, $unit ) {
 		'updated'                   => current_time( 'mysql' ),
 		'api_response'              => $api_response,
 	);
+
+	$amenities = rfs_rentmanager_amenity_names( $unit );
+	if ( null !== $amenities ) {
+		$meta['amenities'] = wp_slash( implode( ', ', $amenities ) );
+	}
 
 	foreach ( $meta as $key => $value ) {
 		$success = update_post_meta( $args['wordpress_unit_post_id'], $key, $value );

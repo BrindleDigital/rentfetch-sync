@@ -86,6 +86,9 @@ foreach ( array( 'properties' => 'rfs_rentmanager_get_property_data', 'unit-type
 	$request = $GLOBALS['rm_request'];
 	rm_check( is_array( $request ) && str_ends_with( $request['url'], '/rentmanager/' . $route ), 'Every proxy request must proceed without a partner token: ' . $route );
 	rm_check( 'example' === $request['body']['company_code'] && 'sync-test.invalid' === $request['body']['site_url'] && ! array_key_exists( 'partner_token', $request['body'] ), 'Proxy request bodies must omit the partner token: ' . $route );
+	if ( in_array( $route, array( 'properties', 'units' ), true ) ) {
+		rm_check( true === ( $request['body']['include_amenities'] ?? false ), 'Request assigned amenity names for ' . $route );
+	}
 	if ( 'units' === $route ) { rm_check( true === $request['body']['lease_availability'], 'Lease availability requests must remain enabled.' ); }
 }
 foreach ( $GLOBALS['rm_requests'] as $request ) {

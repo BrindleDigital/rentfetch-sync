@@ -1,3 +1,9 @@
+## 0.16.16
+
+- Sync Rent Manager property amenities and unit features. A populated property list replaces existing amenity assignments. Blank or unavailable property lists preserve saved terms. Unit features appear in the existing unit and floorplan displays.
+- Reuse terms created by concurrent syncs and verify new assignments before removing stale ones. Report incomplete property updates as partial and preserve unit features when amenity data is missing or malformed.
+- Requires Rent Fetch API 0.4.17 or later for the new data. Use Rent Fetch 0.39.17 or later for unit editor controls and correct display of ampersands.
+
 ## 0.16.15
 
 - Automatically connect embedded SightMaps to the website's existing Google Analytics or Tag Manager setup, including maps in popups and lazy-loaded content. Load the SightMap SDK only when a map iframe is detected, assign unique IDs, and forward unit selections, filter changes, calculator use, and Apply clicks without exposing API credentials.

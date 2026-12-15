@@ -22,7 +22,10 @@ $GLOBALS['units'] = array(
 );
 function profile( $status, $data ) { $GLOBALS['profile'] = array( 'status' => $status, 'body' => json_encode( $data ) ); }
 profile( 200, array( 'units' => array(), 'profile' => 'default' ) );
+$GLOBALS['units'][0]['RentFetchAmenities'] = new stdClass();
+$GLOBALS['units'][1]['RentFetchAmenities'] = array();
 $r = rfs_rentmanager_get_units_data( $args );
+check( ! isset( $r['units'][0]['RentFetchAmenities'] ) && array() === $r['units'][1]['RentFetchAmenities'], 'Preserve saved features for {}, clear only for [].' );
 check( $r['success'] && $r['delete_safe'], 'A successful empty availability list is authoritative.' );
 foreach ( $r['units'] as $u ) { check( ! rfs_rentmanager_derive_unit_availability( $u )['available'], 'An empty profile must not fall back to leases.' ); }
 check( rfs_rentmanager_derive_unit_availability( $GLOBALS['units'][0] )['available'], 'The legacy calculation reproduces the 3385 discrepancy.' );
