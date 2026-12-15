@@ -1,3 +1,9 @@
+## 0.16.15
+
+- Automatically connect embedded SightMaps to the website's existing Google Analytics or Tag Manager setup, including maps in popups and lazy-loaded content. Load the SightMap SDK only when a map iframe is detected, assign unique IDs, and forward unit selections, filter changes, calculator use, and Apply clicks without exposing API credentials.
+- Add a SightMap analytics control under General → Analytics. Honor the master analytics setting, per-map tracking opt-outs, browser privacy signals, and an explicit consent API for site integrations.
+- Preserve Engrain's event structure with a `sightmap_` prefix and underscores in place of periods, keeping unit-detail and calculator Apply events separate.
+
 ## 0.16.14
 
 - Encode lead-source cookies only once so names containing spaces, such as Social Media and Google Ads, reach form fields and Yardi intact. Keep the same-request PHP cookie value decoded for Gravity Forms consumers.

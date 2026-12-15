@@ -3,13 +3,13 @@
 	"slug": "rentfetch-sync",
 	"author": "<a href='https://brindledigital.com'>Brindle Digital</a>",
 	"author_profile": "https://brindledigital.com",
-	"version": "0.16.14",
+	"version": "0.16.15",
 	"requires": "6.5",
 	"tested": "6.6",
 	"requires_php": "7.4",
 	"sections": {
 		"description": "This is my plugin description.",
-		"changelog": "<h4>0.16.14</h4><ul><li>Fix double-encoded lead-source cookies so names containing spaces reach forms and Yardi intact.</li><li>Keep the same-request PHP cookie value decoded for Gravity Forms consumers.</li></ul>",
+		"changelog": "<h4>0.16.15</h4><ul><li>Connect embedded SightMap interactions to the website's existing Google Analytics or Tag Manager setup, including popup and lazy-loaded maps.</li><li>Preserve Engrain's event structure with a sightmap_ prefix and underscores in place of periods, keeping unit-detail and calculator Apply clicks separate.</li><li>Add a SightMap analytics control under General &rarr; Analytics, respect tracking opt-outs, and load Engrain's SDK only when a map is detected.</li></ul>",
 		"frequently asked questions": "<h4>Question<h4><p>Answer</p>"
 	}
 }
