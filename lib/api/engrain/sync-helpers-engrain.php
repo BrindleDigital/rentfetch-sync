@@ -161,13 +161,37 @@ function rfs_engrain_get_pricing_contexts_for_sync( $args, &$leasing_response = 
  */
 function rfs_engrain_add_all_in_pricing_to_contexts( $args, $pricing_contexts ) {
 	$sightmaps_response = rfs_engrain_get_sightmaps( $args );
-	$sightmap           = ! empty( $sightmaps_response['success'] )
-		? rfs_engrain_select_sightmap( $sightmaps_response['data'] )
-		: null;
-	$sightmap_id        = is_array( $sightmap ) ? (string) $sightmap['id'] : '';
+	$candidates        = ! empty( $sightmaps_response['success'] )
+		? rfs_engrain_get_sightmap_candidates( $sightmaps_response['data'] )
+		: array();
+	$sightmap_id       = '';
+	$attempts          = array();
 
-	if ( '' !== $sightmap_id ) {
-		$all_in_pricing_response = rfs_engrain_get_all_in_pricing( $args, $sightmap_id );
+	if ( ! empty( $candidates ) ) {
+		foreach ( $candidates as $candidate ) {
+			$candidate_id            = (string) $candidate['id'];
+			$all_in_pricing_response = rfs_engrain_get_all_in_pricing( $args, $candidate_id );
+			$attempts[]              = array(
+				'sightmap_id' => $candidate_id,
+				'status_code' => $all_in_pricing_response['status_code'] ?? 0,
+				'reason'      => $all_in_pricing_response['reason'] ?? '',
+				'unit_count'  => ! empty( $all_in_pricing_response['success'] ) ? count( $all_in_pricing_response['data'] ) : null,
+			);
+			// The first complete, nonempty inventory is the most recently edited
+			// usable map. No available dates is valid sold-out inventory; no rows
+			// is inconclusive and must not erase saved pricing or available units.
+			if ( ! empty( $all_in_pricing_response['success'] ) && ! empty( $all_in_pricing_response['data'] ) ) {
+				$sightmap_id = $candidate_id;
+				break;
+			}
+			if ( ! empty( $all_in_pricing_response['success'] ) ) {
+				$all_in_pricing_response = rfs_engrain_failed_response(
+					'empty_sightmap_pricing',
+					200,
+					'No SightMap returned unit pricing rows. Existing pricing and availability were preserved.'
+				);
+			}
+		}
 	} elseif ( ! empty( $sightmaps_response['success'] ) ) {
 		$all_in_pricing_response = rfs_engrain_failed_response(
 			'missing_sightmap',
@@ -205,6 +229,7 @@ function rfs_engrain_add_all_in_pricing_to_contexts( $args, $pricing_contexts ) 
 		array(
 			'sightmap_count'       => ! empty( $sightmaps_response['success'] ) ? count( $sightmaps_response['data'] ) : null,
 			'selected_sightmap_id' => $sightmap_id,
+			'sightmap_attempts'    => $attempts,
 			'all_in_unit_count'    => ! empty( $all_in_pricing_response['success'] ) ? count( $all_in_pricing_response['data'] ) : null,
 			'required_permissions' => array( 'sightmap.instances.read', 'sightmap.instances.read-pricing' ),
 		),

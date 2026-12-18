@@ -1,3 +1,9 @@
+## 0.16.17
+
+- Automatically select the most recently edited Engrain SightMap with a complete, nonempty unit pricing response. Skip empty delivery maps and failed or incomplete pricing responses, without requiring manual map IDs or configuration permissions.
+- Preserve saved unit availability and pricing when no usable map is available. Complete unit lists that explicitly show no availability remain authoritative for sold-out inventory.
+- Validate pricing row ownership and duplicate unit IDs before accepting a map. Record attempted map IDs, response statuses, and row counts in property sync diagnostics.
+
 ## 0.16.16
 
 - Sync Rent Manager property amenities and unit features. A populated property list replaces existing amenity assignments. Blank or unavailable property lists preserve saved terms. Unit features appear in the existing unit and floorplan displays.

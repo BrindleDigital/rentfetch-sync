@@ -368,48 +368,44 @@ function rfs_engrain_get_sightmaps( $args ) {
 }
 
 /**
- * Select the primary SightMap instance, falling back to the most recent one.
+ * Rank SightMaps by edit time, with a stable ID tie-breaker.
+ *
+ * Pricing must be checked separately: delivery instances can be newer than
+ * leasing instances while returning an empty pricing inventory.
+ *
+ * @param array $sightmaps SightMap rows.
+ * @return array
+ */
+function rfs_engrain_get_sightmap_candidates( $sightmaps ) {
+	$candidates = array_values(
+		array_filter(
+			(array) $sightmaps,
+			static function ( $sightmap ) {
+				return is_array( $sightmap ) && ! empty( $sightmap['id'] ) && is_scalar( $sightmap['id'] );
+			}
+		)
+	);
+
+	usort( $candidates, static function ( $left, $right ) {
+		$left_updated  = isset( $left['updated_at'] ) ? ( strtotime( (string) $left['updated_at'] ) ?: 0 ) : 0;
+		$right_updated = isset( $right['updated_at'] ) ? ( strtotime( (string) $right['updated_at'] ) ?: 0 ) : 0;
+		if ( $left_updated !== $right_updated ) {
+			return $right_updated <=> $left_updated;
+		}
+		return strnatcmp( (string) $left['id'], (string) $right['id'] );
+	} );
+	return $candidates;
+}
+
+/**
+ * Select the most recently edited SightMap before pricing validation.
  *
  * @param array $sightmaps SightMap rows.
  * @return array|null
  */
 function rfs_engrain_select_sightmap( $sightmaps ) {
-	$candidates = array_values(
-		array_filter(
-			(array) $sightmaps,
-			static function ( $sightmap ) {
-				return is_array( $sightmap ) && ! empty( $sightmap['id'] );
-			}
-		)
-	);
-
-	if ( empty( $candidates ) ) {
-		return null;
-	}
-
-	usort(
-		$candidates,
-		static function ( $left, $right ) {
-			$left_tags   = array_map( 'strtolower', array_map( 'strval', (array) ( $left['tags'] ?? array() ) ) );
-			$right_tags  = array_map( 'strtolower', array_map( 'strval', (array) ( $right['tags'] ?? array() ) ) );
-			$left_score  = in_array( 'primary', $left_tags, true ) ? 1 : 0;
-			$right_score = in_array( 'primary', $right_tags, true ) ? 1 : 0;
-
-			if ( $left_score !== $right_score ) {
-				return $right_score <=> $left_score;
-			}
-
-			$left_updated  = isset( $left['updated_at'] ) ? strtotime( (string) $left['updated_at'] ) : 0;
-			$right_updated = isset( $right['updated_at'] ) ? strtotime( (string) $right['updated_at'] ) : 0;
-			if ( $left_updated !== $right_updated ) {
-				return $right_updated <=> $left_updated;
-			}
-
-			return strnatcmp( (string) $left['id'], (string) $right['id'] );
-		}
-	);
-
-	return $candidates[0];
+	$candidates = rfs_engrain_get_sightmap_candidates( $sightmaps );
+	return $candidates[0] ?? null;
 }
 
 /**
@@ -424,11 +420,31 @@ function rfs_engrain_get_all_in_pricing( $args, $sightmap_id ) {
 		return rfs_engrain_failed_response( 'missing_sightmap_id' );
 	}
 
-	return rfs_engrain_get_multifamily_list(
+	$response = rfs_engrain_get_multifamily_list(
 		$args,
 		'sightmaps/' . rawurlencode( (string) $sightmap_id ) . '/units/pricing',
 		'all-in-pricing'
 	);
+	if ( empty( $response['success'] ) ) {
+		return $response;
+	}
+	$seen = array();
+	foreach ( $response['data'] as $row ) {
+		if (
+			! is_array( $row )
+			|| empty( $row['unit_id'] )
+			|| ! is_scalar( $row['unit_id'] )
+			|| ! is_scalar( $row['asset_id'] ?? null )
+			|| (string) $row['asset_id'] !== (string) $args['property_id']
+			|| ! is_scalar( $row['sightmap_id'] ?? null )
+			|| (string) $row['sightmap_id'] !== (string) $sightmap_id
+			|| isset( $seen[ (string) $row['unit_id'] ] )
+		) {
+			return rfs_engrain_failed_response( 'invalid_all_in_pricing_row', $response['status_code'] );
+		}
+		$seen[ (string) $row['unit_id'] ] = true;
+	}
+	return $response;
 }
 
 /**

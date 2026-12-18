@@ -3,13 +3,13 @@
 	"slug": "rentfetch-sync",
 	"author": "<a href='https://brindledigital.com'>Brindle Digital</a>",
 	"author_profile": "https://brindledigital.com",
-	"version": "0.16.16",
+	"version": "0.16.17",
 	"requires": "6.5",
 	"tested": "6.6",
 	"requires_php": "7.4",
 	"sections": {
 		"description": "This is my plugin description.",
-		"changelog": "<h4>0.16.16</h4><ul><li>Import property amenities and individual unit features from Rent Manager with Rent Fetch API 0.4.17 or later.</li><li>Replace property amenities only after verifying a complete, nonempty list. Preserve existing assignments on blank or failed responses.</li><li>Show unit features on floor plan pages. Update Rent Fetch to 0.39.17 for correct handling of labels containing ampersands.</li></ul>",
+		"changelog": "<h4>0.16.17</h4><ul><li>Automatically select the most recently edited Engrain SightMap with a complete, nonempty unit pricing response, skipping empty delivery maps and failed responses.</li><li>Preserve saved unit availability and pricing when no usable map is available. Continue accepting complete unit lists that explicitly show no availability.</li><li>Validate pricing rows and include attempted maps in sync diagnostics.</li></ul>",
 		"frequently asked questions": "<h4>Question<h4><p>Answer</p>"
 	}
 }
